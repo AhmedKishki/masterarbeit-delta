@@ -1,8 +1,13 @@
+<<<<<<< HEAD
 Data/
 
 
 
 
+=======
+# Data files
+Data/
+>>>>>>> 476a013 (hh)
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
