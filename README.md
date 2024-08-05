@@ -1,3 +1,7 @@
 # masterarbeit-delta
 
-Agenda
+failure types:
+no failure
+
+defect types:
+no defect
