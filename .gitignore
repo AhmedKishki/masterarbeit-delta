@@ -1,13 +1,16 @@
-<<<<<<< HEAD
-Data/
-
-
-
-
-=======
 # Data files
 Data/
->>>>>>> 476a013 (hh)
+Results/
+
+# files
+*.csv
+*.pth
+*.json
+*.bin
+
+# torch
+*.safetensors
+*.pt
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
