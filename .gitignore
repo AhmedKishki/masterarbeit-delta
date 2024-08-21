@@ -1,6 +1,5 @@
 # Data files
-Data/
-Results/
+archive/
 
 # files
 *.csv
