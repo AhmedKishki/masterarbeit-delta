@@ -2,7 +2,6 @@
 archive/
 
 # files
-*.csv
 *.pth
 *.json
 *.bin
