@@ -1,11 +1,14 @@
 # Data files
 archive
 runs
+Data
+SummaryWriter
 
 # files
 *.pth
 *.json
 *.bin
+*.png
 
 # torch
 *.safetensors
