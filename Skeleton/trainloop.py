@@ -56,7 +56,7 @@ def validate(model, criterion, valid_loader, device):
 
     return valid_loss, auc, accuracy, average_latency
 
-def train_with_kfold(model, Loaders, name, k=5, epochs=100, batch_size=32, learning_rate=0.001, **kwargs):
+def train_with_kfold(model, Loaders, name, k=5, epochs=100, learning_rate=0.001, **kwargs):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     criterion = torch.nn.CrossEntropyLoss()
@@ -67,7 +67,7 @@ def train_with_kfold(model, Loaders, name, k=5, epochs=100, batch_size=32, learn
     best_model_state = None  # To store the state of the best model
 
     # Initialize the dataset
-    for fold, (train_loader, valid_loader, test_loader) in enumerate(Loaders(k=k, batch_size=batch_size)):
+    for fold, (train_loader, valid_loader, test_loader) in enumerate(Loaders):
         print(f'Fold {fold+1}/{k}')
         
         # Initialize the model for each fold

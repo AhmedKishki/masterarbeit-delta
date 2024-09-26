@@ -32,13 +32,13 @@ def StratifiedKFoldDataloadersClassification(train_dataset, test_dataset, k=5, b
 
         yield train_loader, valid_loader, test_loader
 
-def CIFAR10Loaders(k=5, batch_size=32, seed=42):
+def CIFAR10Loaders(resize=32, k=5, batch_size=32, seed=42):
     from Skeleton.cifar10 import CIFAR10
-    return StratifiedKFoldDataloadersClassification(CIFAR10(kind='train'), CIFAR10(kind='test'), k, batch_size, seed)
+    return StratifiedKFoldDataloadersClassification(CIFAR10(kind='train', resize=resize), CIFAR10(kind='test', resize=resize), k, batch_size, seed)
 
-def CIFAR10TestLoader():
+def CIFAR10TestLoader(resize=32):
     from Skeleton.cifar10 import CIFAR10
-    return DataLoader(CIFAR10(kind='test'), shuffle=False)
+    return DataLoader(CIFAR10(kind='test', resize=resize), shuffle=False)
 
 if __name__ == '__main__':
     import time

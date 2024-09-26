@@ -19,7 +19,7 @@ class CIFAR10(Dataset):
         labels (pd.Series): Series of labels corresponding to the images.
         kind (str): Indicates if the dataset is for 'train' or 'test'.
     """
-    def __init__(self, kind):
+    def __init__(self, kind, resize=32):
         """
         Initializes the CIFAR10 dataset.
 
@@ -49,7 +49,7 @@ class CIFAR10(Dataset):
         )
 
         self.transform = transforms.Compose([
-                    transforms.Resize((227, 227)),
+                    transforms.Resize((resize, resize)),
                     transforms.RandomHorizontalFlip() if kind == 'train' else transforms.Lambda(lambda x: x),
                     transforms.ToTensor(),
                     normalize
