@@ -11,7 +11,13 @@ def evaluate(model, state_dict, dataset_name, name, technique, test_loader, **kw
     criterion = torch.nn.CrossEntropyLoss()
 
     model = model(**kwargs).to(device)
+
+    # Ensure the state_dict is on CPU before loading it into the model
+    state_dict = {k: v.cpu() for k, v in state_dict.items()}
     model.load_state_dict(state_dict)
+
+    # Calculate the number of parameters in the model
+    num_parameters = sum(p.numel() for p in model.parameters())
 
     model.eval()
     test_loss = 0.0
@@ -61,6 +67,7 @@ def evaluate(model, state_dict, dataset_name, name, technique, test_loader, **kw
         'Dataset': dataset_name,
         'Model': name,
         'Technique': technique,
+        'Parameters': num_parameters,  # Add the number of parameters
         'AUC': metrics['AUC'],
         'Accuracy': metrics['Accuracy'],
         'Precision': metrics['Precision'],

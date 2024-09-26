@@ -27,8 +27,8 @@ def StratifiedKFoldDataloadersClassification(train_dataset, test_dataset, k=5, b
         train_subset = Subset(train_dataset, train_idx)
         valid_subset = Subset(train_dataset, valid_idx)
         
-        train_loader = DataLoader(train_subset, batch_size=batch_size, shuffle=True)
-        valid_loader = DataLoader(valid_subset, batch_size=batch_size, shuffle=False)
+        train_loader = DataLoader(train_subset, batch_size=batch_size, shuffle=True, num_workers=2)
+        valid_loader = DataLoader(valid_subset, batch_size=batch_size, shuffle=False, num_workers=2)
 
         yield train_loader, valid_loader, test_loader
 
