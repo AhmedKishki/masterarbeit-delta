@@ -1,9 +1,10 @@
 import os
 import pandas as pd
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image
 import torch
 from torch.utils.data import Dataset
+from torchvision import transforms
 import random
 
 class CIFAR10(Dataset):
@@ -31,7 +32,6 @@ class CIFAR10(Dataset):
         if kind not in ['train', 'test']:
             raise ValueError("kind must be 'train' or 'test'")
         
-        self.transform = kind == 'train'  # Apply transformations only for training data
         self.img_dir = f'./Data/CIFAR10/{kind}'
         self.img_label = pd.read_csv(f'./Data/CIFAR10/{kind}_labels.csv')
 
@@ -42,36 +42,18 @@ class CIFAR10(Dataset):
             self.images.append(image)  # Store the image in memory
 
         self.labels = self.img_label
-        self.kind = kind
 
-    def random_horizontal_flip(self, image, p=0.5):
-        """Applies random horizontal flip to the image with a given probability."""
-        if random.random() < p:
-            image = ImageOps.mirror(image)
-        return image
+        normalize = transforms.Normalize(
+            mean=[0.4914, 0.4822, 0.4465],
+            std=[0.2023, 0.1994, 0.2010]
+        )
 
-    def random_crop(self, image, crop_size=(32, 32), padding=4):
-        """Applies random cropping to the image with optional padding."""
-        padded_image = ImageOps.expand(image, border=padding, fill=0)
-        width, height = padded_image.size
-        top = random.randint(0, height - crop_size[1])
-        left = random.randint(0, width - crop_size[0])
-        image = padded_image.crop((left, top, left + crop_size[0], top + crop_size[1]))
-        return image
-
-    def normalize(self, image_array):
-        """
-        Normalizes the image array to have mean 0 and standard deviation 1.
-
-        Args:
-            image_array (np.ndarray): The image array to normalize.
-
-        Returns:
-            np.ndarray: Normalized image array.
-        """
-        mean = (0.5, 0.5, 0.5)
-        std = (0.5, 0.5, 0.5)
-        return (image_array - mean) / std
+        self.transform = transforms.Compose([
+                    transforms.Resize((227, 227)),
+                    transforms.RandomHorizontalFlip() if kind == 'train' else transforms.Lambda(lambda x: x),
+                    transforms.ToTensor(),
+                    normalize
+                ])
 
     def __getitem__(self, idx):
         """
@@ -83,21 +65,13 @@ class CIFAR10(Dataset):
         Returns:
             Tuple[torch.Tensor, torch.Tensor]: Tuple containing the image tensor (C, H, W) and the label tensor.
         """
-        image = self.images[idx].convert("RGB")  # Ensure image is in RGB mode
+        image = self.transform(self.images[idx].convert("RGB"))
         label = self.img_label.iloc[idx, 1]
-
-        if self.transform:
-            # Apply random transformations
-            image = self.random_horizontal_flip(image)
-            image = self.random_crop(image)
-
-        # Convert image to numpy array and normalize
-        image_array = np.array(image) / 255.0  # Normalize to [0, 1]
-        image_array = self.normalize(image_array)  # Apply normalization
-        image_tensor = torch.tensor(image_array, dtype=torch.float32)
-
-        return image_tensor.permute(2, 0, 1), torch.tensor(label, dtype=torch.long)  # Convert label to tensor
+        return image, label
 
     def __len__(self):
         """Returns the total number of samples in the dataset."""
         return len(self.img_label)
+    
+if __name__  == "__main__":
+    print(CIFAR10('train')[0][0].shape)
