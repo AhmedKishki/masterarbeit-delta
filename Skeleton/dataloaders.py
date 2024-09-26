@@ -1,7 +1,7 @@
 from torch.utils.data import DataLoader, Subset
 from sklearn.model_selection import StratifiedKFold
 
-def StratifiedKFoldDataloadersClassification(train_dataset, test_dataset, k=5, batch_size=32, seed=42):
+def StratifiedKFoldDataloadersClassification(train_dataset, test_dataset, k=5, batch_size=32, num_workers=16, seed=42):
     """
     Create stratified K-Fold dataloaders for training and validation.
 
@@ -27,15 +27,31 @@ def StratifiedKFoldDataloadersClassification(train_dataset, test_dataset, k=5, b
         train_subset = Subset(train_dataset, train_idx)
         valid_subset = Subset(train_dataset, valid_idx)
         
-        train_loader = DataLoader(train_subset, batch_size=batch_size, shuffle=True, num_workers=2)
-        valid_loader = DataLoader(valid_subset, batch_size=batch_size, shuffle=False, num_workers=2)
+        train_loader = DataLoader(train_subset, batch_size=batch_size, shuffle=True, num_workers=num_workers)
+        valid_loader = DataLoader(valid_subset, batch_size=batch_size, shuffle=False, num_workers=num_workers)
 
         yield train_loader, valid_loader, test_loader
 
 def CIFAR10Loaders(k=5, batch_size=32, seed=42):
-    from Data.CIFAR10.data import CIFAR10
+    from Skeleton.cifar10 import CIFAR10
     return StratifiedKFoldDataloadersClassification(CIFAR10(kind='train'), CIFAR10(kind='test'), k, batch_size, seed)
 
 def CIFAR10TestLoader():
-    from Data.CIFAR10.data import CIFAR10
+    from Skeleton.cifar10 import CIFAR10
     return DataLoader(CIFAR10(kind='test'), shuffle=False)
+
+if __name__ == '__main__':
+    import time
+    from Skeleton.cifar10 import CIFAR10
+    def profile_data_loading_time(dataset, num_workers, batch_size=128):
+        start_time = time.time()
+        dataloader = DataLoader(dataset, batch_size=batch_size, num_workers=num_workers)
+        for _ in dataloader:
+            pass  # Simulate a full epoch of data loading
+        end_time = time.time()
+        print(f"Data loading with {num_workers} workers took {end_time - start_time:.2f} seconds")
+
+    # Example usage
+    dataset = CIFAR10(kind='train')  # Replace with your dataset
+    for workers in [8, 16, 18, 20, 22, 24, 32, 64]:
+        profile_data_loading_time(dataset, workers)

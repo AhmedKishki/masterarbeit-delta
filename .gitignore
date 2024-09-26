@@ -1,6 +1,7 @@
 # Data files
 Data/CIFAR10/raw
 Data/POSDET/raw
+Data/MNIST/raw
 SummaryWriter
 
 # files

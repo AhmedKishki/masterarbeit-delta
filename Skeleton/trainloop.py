@@ -35,8 +35,12 @@ def validate(model, criterion, valid_loader, device):
             correct_predictions += (predicted == target).sum().item()
             total += target.size(0)
     
+    # Convert valid_targets to a numpy array for shape checking
+    valid_targets = np.array(valid_targets)
+    
     num_classes = len(np.unique(valid_targets))
     
+    # Check if valid_targets is one-hot encoded or not
     if len(valid_targets.shape) == 1 or valid_targets.max() < num_classes:  # If it's not already one-hot
         valid_targets_one_hot = label_binarize(valid_targets, classes=np.arange(num_classes))
     else:
@@ -113,7 +117,7 @@ def train_with_kfold(model, Loaders, name, k=5, epochs=100, batch_size=32, learn
             if valid_loss <= best_loss:
                 print('New best model for this fold based on loss')
                 best_loss = valid_loss
-                torch.save(model_instance.state_dict(), f'best_model_fold{fold+1}.pt')
+                torch.save(model_instance.state_dict(), f'best{name}fold{fold+1}.pt')
                 no_improvement_epochs = 0
             else:
                 no_improvement_epochs += 1
@@ -123,7 +127,7 @@ def train_with_kfold(model, Loaders, name, k=5, epochs=100, batch_size=32, learn
 
             if no_improvement_epochs >= early_stopping_patience:
                 print(f'Early stopping triggered after {epoch+1} epochs for fold {fold+1}.')
-                torch.save(model_instance.state_dict(), f'final_model_fold{fold+1}.pt')
+                torch.save(model_instance.state_dict(), f'final_{name}_fold{fold+1}.pt')
                 break
 
         # Close TensorBoard writer for this fold
