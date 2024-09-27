@@ -1,16 +1,24 @@
-from torch.utils.data import DataLoader, Subset
+from typing import Iterator, Tuple
+from torch.utils.data import Dataset, DataLoader, Subset
 from sklearn.model_selection import StratifiedKFold
 
-def StratifiedKFoldDataloadersClassification(train_dataset, test_dataset, k=5, batch_size=32, num_workers=16, seed=42):
+def StratifiedKFoldDataloadersClassification(
+    train_dataset: Dataset,
+    test_dataset: Dataset,
+    k: int = 5,
+    batch_size: int = 32,
+    num_workers: int = 16,
+    seed: int = 42,
+) -> Iterator[Tuple[DataLoader, DataLoader, DataLoader]]:
     """
     Create stratified K-Fold dataloaders for training and validation.
 
     Parameters:
-    - main_labels (pd.DataFrame): DataFrame containing filenames and labels.
     - train_dataset (Dataset): Dataset for training.
     - test_dataset (Dataset): Dataset for testing.
     - k (int): Number of folds for K-Fold cross-validation.
     - batch_size (int): Batch size for DataLoader.
+    - num_workers (int): Number of worker threads for DataLoader.
     - seed (int): Seed for random number generation.
 
     Yields:
@@ -20,8 +28,10 @@ def StratifiedKFoldDataloadersClassification(train_dataset, test_dataset, k=5, b
     """
     skf = StratifiedKFold(n_splits=k, shuffle=True, random_state=seed)
     test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
-    X = train_dataset.labels.iloc[:, 0].values
-    y = train_dataset.labels.iloc[:, 1].values
+    
+    # Assuming train_dataset.labels is a DataFrame with two columns: filenames and labels
+    X = train_dataset.labels.iloc[:, 0].values  # Filenames or features
+    y = train_dataset.labels.iloc[:, 1].values  # Labels
 
     for train_idx, valid_idx in skf.split(X, y):
         train_subset = Subset(train_dataset, train_idx)
