@@ -7,14 +7,15 @@ import pandas as pd
 import os
 
 def evaluate(model, state_dict, dataset_name, name, technique, test_loader, **kwargs):
-    device = 'cpu'
+    device = 'cuda'
     criterion = torch.nn.CrossEntropyLoss()
 
     model = model(**kwargs).to(device)
 
     # Ensure the state_dict is on CPU before loading it into the model
-    state_dict = {k: v.cpu() for k, v in state_dict.items()}
-    model.load_state_dict(state_dict)
+    state_dict_pt = torch.load(state_dict)
+    state_dict_pt = {k: v.to(device) for k, v in state_dict_pt.items()}
+    model.load_state_dict(state_dict_pt)
 
     # Calculate the number of parameters in the model
     num_parameters = sum(p.numel() for p in model.parameters())
@@ -62,24 +63,22 @@ def evaluate(model, state_dict, dataset_name, name, technique, test_loader, **kw
 
     avg_inference_time = total_inference_time / (num_batches * test_loader.batch_size) if num_batches > 0 else 0
 
-    # Prepare the data to write to CSV
     performance_data = {
         'Dataset': dataset_name,
         'Model': name,
         'Technique': technique,
-        'Parameters': num_parameters,  # Add the number of parameters
-        'AUC': metrics['AUC'],
-        'Accuracy': metrics['Accuracy'],
-        'Precision': metrics['Precision'],
-        'Recall': metrics['Recall'],
-        'F1 Score': metrics['F1 Score'],
-        'Latency': avg_inference_time
+        'Parameters': num_parameters, 
+        'AUC': f"{metrics['AUC']:.2f}",
+        'Accuracy': f"{metrics['Accuracy']:.2f}",
+        'Precision': f"{metrics['Precision']:.2f}",
+        'Recall': f"{metrics['Recall']:.2f}",
+        'F1-Score': f"{metrics['F1 Score']:.2f}",
+        'Latency': f"{avg_inference_time:.2e}"
     }
 
     # Define the CSV file path
     csv_file_path = '/home/ida01/ew2218/delta/Evaluation/performance.csv'
 
-    # Check if the CSV file exists; if not, create it with headers
     if not os.path.isfile(csv_file_path):
         df = pd.DataFrame(columns=performance_data.keys())
         df.to_csv(csv_file_path, index=False)

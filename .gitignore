@@ -2,7 +2,7 @@
 Data/CIFAR10/raw
 Data/POSDET/raw
 Data/MNIST/raw
-SummaryWriter
+runs
 
 # files
 *.pth

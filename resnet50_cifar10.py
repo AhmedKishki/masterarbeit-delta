@@ -1,7 +1,15 @@
-from Models.resnet import ResNet50
+from Models.resnet import ResNet50 as model
 from Skeleton.dataloaders import CIFAR10Loaders, CIFAR10TestLoader
 from Skeleton.trainloop import train_with_kfold
 from Skeleton.evaluate import evaluate
 
-train_with_kfold(ResNet50, CIFAR10Loaders(resize=32, batch_size=128), name='resnet50', num_classes=10)
-evaluate(ResNet50, 'resnet50_best.pt', 'CIFAR10', 'ResNet50', 'base', CIFAR10TestLoader(resize=32), num_classes=10)
+resize = 224
+batch_size = 128
+dataset = 'CIFAR10'
+num_classes = 10
+name = 'resnet50'
+model_name = 'ResNet50'
+technique = 'base'
+
+train_with_kfold(model, CIFAR10Loaders(resize=resize, batch_size=batch_size), model_save_name=name, num_classes=num_classes)
+evaluate(model, f'{name}_best.pt', dataset, model_name, technique, CIFAR10TestLoader(resize=resize, batch_size=batch_size), num_classes=num_classes)

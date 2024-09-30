@@ -1,3 +1,4 @@
+import os
 import time
 import numpy as np
 import torch
@@ -56,8 +57,10 @@ def validate(model, criterion, valid_loader, device):
 
     return valid_loss, auc, accuracy, average_latency
 
-def train_with_kfold(model, Loaders, name, k=5, epochs=100, learning_rate=0.001, **kwargs):
+def train_with_kfold(model, Loaders, model_save_name, k=5, epochs=100, learning_rate=0.001, **kwargs):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if device=='cpu':
+        print('warning using cpu!')
 
     criterion = torch.nn.CrossEntropyLoss()
     optimizer_class = torch.optim.Adam
@@ -73,13 +76,13 @@ def train_with_kfold(model, Loaders, name, k=5, epochs=100, learning_rate=0.001,
         # Initialize the model for each fold
         model_instance = model(**kwargs).to(device)
         optimizer = optimizer_class(model_instance.parameters(), lr=learning_rate)
-        scheduler = scheduler_class(optimizer, T_max=25, eta_min=1e-9)
+        scheduler = scheduler_class(optimizer, T_max=epochs//5, eta_min=1e-9)
 
         # Initialize TensorBoard writer
-        writer = SummaryWriter(log_dir=f'SummaryWriter/{name}_fold{fold+1}')
+        writer = SummaryWriter(log_dir=f'runs/{model_save_name}_{fold+1}')
 
         # Early stopping parameters
-        early_stopping_patience = 10
+        early_stopping_patience = epochs//5
         no_improvement_epochs = 0
         best_loss = float('inf')
 
@@ -117,23 +120,24 @@ def train_with_kfold(model, Loaders, name, k=5, epochs=100, learning_rate=0.001,
             if valid_loss <= best_loss:
                 print('New best model for this fold based on loss')
                 best_loss = valid_loss
-                torch.save(model_instance.state_dict(), f'best{name}fold{fold+1}.pt')
+                torch.save(model_instance.state_dict(), f'{model_save_name}_{fold+1}.pt')
                 no_improvement_epochs = 0
             else:
                 no_improvement_epochs += 1
-
-            # Early stopping
+            
+            # Log
             print(f'Epoch {epoch+1}/{epochs}, lr: {optimizer.param_groups[0]["lr"]:.2e} Training Loss: {train_loss:.4f}, Validation Loss: {valid_loss:.4f}, AUC: {valid_auc:.4f}, Avg Inference Time: {valid_latency:.6f} seconds per image')
 
+            # Early stopping
             if no_improvement_epochs >= early_stopping_patience:
                 print(f'Early stopping triggered after {epoch+1} epochs for fold {fold+1}.')
-                torch.save(model_instance.state_dict(), f'final_{name}_fold{fold+1}.pt')
                 break
 
         # Close TensorBoard writer for this fold
         writer.close()
 
         # Evaluate on the test set after this fold
+        model_instance.load_state_dict(torch.load(f'{model_save_name}_{fold+1}.pt'))
         test_loss, test_auc, _, _ = validate(model_instance, criterion, test_loader, device)
         print(f'Fold {fold+1}/{k}, Test Loss: {test_loss:.4f}, Test AUC: {test_auc:.4f}')
 
@@ -144,5 +148,11 @@ def train_with_kfold(model, Loaders, name, k=5, epochs=100, learning_rate=0.001,
             print(f'New best model across all folds with Test AUC: {test_auc:.4f}')
 
     # After all folds, save the best model across all folds
-    torch.save(best_model_state, f'{name}_best.pt')
+    torch.save(best_model_state, f'{model_save_name}_best.pt')
     print(f'Best AUC across all folds: {best_auc:.4f}')
+
+    for fold in range(k):
+        model_path = f'{model_save_name}_{fold+1}.pt'
+        if os.path.exists(model_path):
+            os.remove(model_path)
+            print(f'Deleted intermediate model file: {model_path}')
