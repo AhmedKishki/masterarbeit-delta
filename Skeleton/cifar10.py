@@ -74,4 +74,4 @@ class CIFAR10(Dataset):
         return len(self.img_label)
     
 if __name__  == "__main__":
-    print(CIFAR10('train')[0][0].shape)
+    print(CIFAR10('train').labels.iloc[0])

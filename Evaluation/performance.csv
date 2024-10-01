@@ -1,0 +1,5 @@
+Dataset,Model,Technique,Parameters,AUC,Accuracy,Precision,Recall,F1-Score,Latency
+CIFAR10,AlexNet,base,58325066,0.99,0.86,0.86,0.86,0.86,2.22e-02
+CIFAR10,ResNet18,base,11186442,0.99,0.88,0.88,0.88,0.88,4.04e-02
+CIFAR10,ResNet50,base,21298314,0.99,0.86,0.86,0.86,0.86,3.81e-02
+CIFAR10,VGG16,base,134309962,0.99,0.85,0.85,0.85,0.85,1.90e-02
