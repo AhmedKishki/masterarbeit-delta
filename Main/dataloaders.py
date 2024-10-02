@@ -37,11 +37,11 @@ def StratifiedKFoldDataloaders(
         yield train_loader, valid_loader
 
 def CIFAR10_train_valid_loaders(resize, nfold=5, batch_size=32, seed=42):
-    from Skeleton.cifar10 import CIFAR10
+    from Main.cifar10 import CIFAR10
     return StratifiedKFoldDataloaders(CIFAR10(kind='train', resize=resize), nfold, batch_size, seed)
 
 def CIFAR10_test_loader(resize, batch_size=32):
-    from Skeleton.cifar10 import CIFAR10
+    from Main.cifar10 import CIFAR10
     return DataLoader(CIFAR10(kind='test', resize=resize), batch_size=batch_size, shuffle=False)
 
 if __name__ == '__main__':

@@ -3,6 +3,7 @@ Data/CIFAR10/raw
 Data/POSDET/raw
 Data/MNIST/raw
 runs
+Logs
 
 # files
 *.pth

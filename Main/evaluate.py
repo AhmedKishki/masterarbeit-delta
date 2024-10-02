@@ -7,7 +7,7 @@ from sklearn.metrics import roc_auc_score, accuracy_score
 from sklearn.preprocessing import label_binarize
 
 def evaluate(model, model_id, dataset_id, technique_id, test_loader, nfolds=5, **kwargs):
-    device = 'cuda'
+    device = 'cpu'
     criterion = torch.nn.CrossEntropyLoss()
 
     all_metrics = {
@@ -20,9 +20,11 @@ def evaluate(model, model_id, dataset_id, technique_id, test_loader, nfolds=5, *
     for fold in range(nfolds):
         model_instance = model(**kwargs).to(device)
 
-        # Ensure the state_dict is on CPU before loading it into the model
-        state_dict_pt = torch.load(f"{model_id}_{dataset_id}_{fold+1}")
-        state_dict_pt = {k: v.to(device) for k, v in state_dict_pt.items()}
+        if nfolds>1:
+            state_dict_pt = torch.load(f"{model_id}_{dataset_id}_{technique_id}_{fold+1}.pt", weights_only=True, map_location=device)
+        else:
+            state_dict_pt = torch.load(f"{model_id}_{dataset_id}_{technique_id}.pt", weights_only=True, map_location=device)
+        
         model_instance.load_state_dict(state_dict_pt)
 
         # Calculate the number of parameters only once (assuming it's the same for all folds)
@@ -82,14 +84,13 @@ def evaluate(model, model_id, dataset_id, technique_id, test_loader, nfolds=5, *
     # Add additional information
     performance_data = {
         'Dataset': dataset_id,
-        'Model': model_id,
         'Technique': technique_id,
         'Parameters': total_params
     }
     performance_data.update(aggregated_metrics)
 
     # Define the CSV file path
-    csv_file_path = '/home/ida01/ew2218/delta/Evaluation/performance.csv'
+    csv_file_path = f'/home/ida01/ew2218/delta/Evaluation/{model_id}_performance.csv'
 
     if not os.path.isfile(csv_file_path):
         df = pd.DataFrame(columns=performance_data.keys())
