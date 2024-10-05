@@ -5,7 +5,7 @@ from resnet import BasicBlock, Bottleneck, ResNet
 from torch.nn.quantized import FloatFunctional
 from torch.ao.quantization import QuantStub, DeQuantStub
 
-from .Utils.quantization_utils import fuse_modules_, replace_relu_, quantize_model_
+from .Utils.quant import fuse_modules_, replace_relu_, quantize_model_
 
 class QuantizableBasicBlock(BasicBlock):
     def __init__(self,
@@ -116,8 +116,15 @@ class QuantizableResNet(ResNet):
             if type(m) is QuantizableBottleneck or type(m) is QuantizableBasicBlock:
                 m.fuse_model(is_qat)
                 
-def QResNet18(num_classes, quantize, backend):
+def QResNet18(num_classes, quantize, backend="fbgemm"):
     model = QuantizableResNet(QuantizableBasicBlock, [2, 2, 2, 2], num_classes)
+    replace_relu_(model)
+    if quantize:
+        quantize_model_(model, backend)
+    return model
+
+def QResNet50(num_classes, quantize, backend="fbgemm"):
+    model = QuantizableResNet(QuantizableBottleneck, [3, 4, 6, 3], num_classes)
     replace_relu_(model)
     if quantize:
         quantize_model_(model, backend)

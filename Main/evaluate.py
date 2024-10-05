@@ -20,7 +20,7 @@ def evaluate(model, model_id, dataset_id, technique_id, test_loader, nfolds=5, *
     for fold in range(nfolds):
         model_instance = model(**kwargs).to(device)
 
-        if nfolds>1:
+        if nfolds > 1:
             state_dict_pt = torch.load(f"{model_id}_{dataset_id}_{technique_id}_{fold+1}.pt", weights_only=True, map_location=device)
         else:
             state_dict_pt = torch.load(f"{model_id}_{dataset_id}_{technique_id}.pt", weights_only=True, map_location=device)
@@ -76,9 +76,21 @@ def evaluate(model, model_id, dataset_id, technique_id, test_loader, nfolds=5, *
         for key in all_metrics:
             all_metrics[key].append(metrics[key])
 
-    # Calculate average for each metric
+    # Calculate average and standard deviation for each metric
     aggregated_metrics = {
         f'{metric} (avg)': np.mean(all_metrics[metric]) for metric in all_metrics
+    }
+    std_metrics = {
+        f'{metric} (std)': np.std(all_metrics[metric]) for metric in ['AUC', 'Accuracy']
+    }
+
+    # Combine avg and std metrics with Accuracy first and format in scientific notation
+    aggregated_metrics = {
+        'Accuracy(avg)': f"{np.mean(all_metrics['Accuracy']):.3f}",
+        'Accuracy(std)': f"{np.std(all_metrics['Accuracy']):.3f}",
+        'AUC(avg)': f"{np.mean(all_metrics['AUC']):.3f}",
+        'AUC(std)': f"{np.std(all_metrics['AUC']):.3f}",
+        'Latency(ms)': f"{np.mean(all_metrics['Latency']):.3f}"
     }
 
     # Add additional information

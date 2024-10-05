@@ -1,2 +1,0 @@
-Dataset,Technique,Parameters,AUC (avg),Accuracy (avg),Latency (avg)
-CIFAR10,Base,58325066,0.9871411033333335,0.8543399999999999,10.377802633786505
