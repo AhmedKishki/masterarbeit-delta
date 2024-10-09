@@ -1,6 +1,5 @@
 # Data files
 Data
-Data1
 runs
 Logs
 
@@ -182,3 +181,4 @@ cython_debug/
 
 #Unignore
 !Evaluation/*.csv
+!Data/CIFAR10/meta.md
