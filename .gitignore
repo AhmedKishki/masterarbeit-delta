@@ -1,5 +1,6 @@
 # Data files
 Data/CIFAR10/raw
+Data/CIFAR100/raw
 Data/POSDET/raw
 Data/MNIST/raw
 runs
