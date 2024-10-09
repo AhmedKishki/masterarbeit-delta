@@ -1,6 +1,6 @@
 import os
 import time
-import shutil  # For removing the logs directory
+import shutil
 import numpy as np
 import torch
 from sklearn.preprocessing import label_binarize
@@ -44,26 +44,29 @@ def validate(model, criterion, valid_loader, device):
 
     return valid_loss / len(valid_loader), auc, accuracy, average_latency
 
-def train_with_kfold(model, model_id, dataset_id, technique_id, Loaders, nfolds=5, epochs=100, learning_rate=1e-3, **kwargs):
+def train_with_kfold(model, model_name, model_id, dataset_name, technique_name, Loaders, nfolds=5, epochs=100, learning_rate=1e-3, **kwargs):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     if device == 'cpu':
         print('Warning: using CPU!')
 
     criterion = torch.nn.CrossEntropyLoss()
     optimizer_class = torch.optim.Adam
-    scheduler_class = torch.optim.lr_scheduler.CosineAnnealingLR
 
-    log_dir = f'Logs/{model_id}_{dataset_id}_{technique_id}'
+    log_dir = f'Logs/{model_name}_{dataset_name}_{technique_name}'
     
     for fold, (train_loader, valid_loader) in enumerate(Loaders):
-        print(f'Fold {fold + 1}/{nfolds}')
+        print(f'training... {fold + 1}/{nfolds}')
         model_instance = model(**kwargs).to(device)
         optimizer = optimizer_class(model_instance.parameters(), lr=learning_rate)
-        scheduler = scheduler_class(optimizer, T_max=20, eta_min=1e-9)
 
-        writer = SummaryWriter(log_dir=f'{log_dir}_{fold+1}')
-        early_stopping_patience = 20
-        no_improvement_epochs = 0
+        scheduler = torch.optim.lr_scheduler.OneCycleLR(
+            optimizer, 
+            max_lr=learning_rate,
+            steps_per_epoch=len(train_loader),
+            epochs=epochs,
+        )
+
+        writer = SummaryWriter(log_dir)
         best_loss = float('inf')
 
         for epoch in range(epochs):
@@ -79,9 +82,9 @@ def train_with_kfold(model, model_id, dataset_id, technique_id, Loaders, nfolds=
                 torch.nn.utils.clip_grad_norm_(model_instance.parameters(), max_norm=1.0)
                 optimizer.step()
                 train_loss += loss.item()
-            
+                scheduler.step()
+
             train_loss /= len(train_loader)
-            scheduler.step()
 
             valid_loss, valid_auc, valid_accuracy, valid_latency = validate(model_instance, criterion, valid_loader, device)
 
@@ -93,24 +96,16 @@ def train_with_kfold(model, model_id, dataset_id, technique_id, Loaders, nfolds=
             writer.add_scalar('Learning Rate', optimizer.param_groups[0]['lr'], epoch)
 
             if valid_loss <= best_loss:
-                print('New best model for this fold based on loss')
+                print('New best model')
                 best_loss = valid_loss
-                torch.save(model_instance.state_dict(), f'{model_id}_{dataset_id}_{technique_id}_{fold+1}.pt')
-                no_improvement_epochs = 0
-            else:
-                no_improvement_epochs += 1
+                torch.save(model_instance.state_dict(), f'{model_name}_{model_id}_{dataset_name}_{technique_name}_{fold+1}.pt')
 
             print(f'Epoch {epoch + 1}/{epochs}, lr: {optimizer.param_groups[0]["lr"]:.2e}, '
                   f'Training Loss: {train_loss:.4f}, Validation Loss: {valid_loss:.4f}, '
-                  f'AUC: {valid_auc:.4f}, Avg Inference Time: {valid_latency:.6f} seconds')
-
-            if no_improvement_epochs >= early_stopping_patience:
-                print(f'Early stopping triggered after {epoch + 1} epochs for fold {fold + 1}.')
-                break
+                  f'AUC: {valid_auc:.4f}, Accuracy: {valid_accuracy:.4f}')
 
         writer.close()
 
-    # Delete the TensorBoard log directory after training is complete
     if os.path.exists(log_dir):
         shutil.rmtree(log_dir)
         print(f"Deleted log directory: {log_dir}")

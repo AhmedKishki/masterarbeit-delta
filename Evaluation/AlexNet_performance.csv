@@ -1,0 +1,2 @@
+Model-ID,Dataset,Technique,Parameters,Accuracy(avg),Accuracy(std),AUC(avg),AUC(std)
+AlexNet,CIFAR10,Base,58325066,0.854,0.008,0.987,0.001

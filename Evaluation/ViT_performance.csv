@@ -1,0 +1,2 @@
+Model-ID,Dataset,Technique,Parameters,Accuracy(avg),Accuracy(std),AUC(avg),AUC(std)
+ViTb16,CIFAR10,Base,85806346,0.282,0.019,0.765,0.014

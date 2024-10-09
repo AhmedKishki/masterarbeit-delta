@@ -5,29 +5,35 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score, accuracy_score
 from sklearn.preprocessing import label_binarize
+from torchprofile import profile_macs
 
-def evaluate(model, model_id, dataset_id, technique_id, test_loader, nfolds=5, **kwargs):
+def evaluate(model, model_name, model_id, dataset_name, technique_name, test_loader, nfolds=5, **kwargs):
     device = 'cpu'
     criterion = torch.nn.CrossEntropyLoss()
 
     all_metrics = {
         'AUC': [],
         'Accuracy': [],
-        'Latency': []
     }
     total_params = None  # Initialize to store the number of parameters
 
     for fold in range(nfolds):
+        print(f'evaluating... {fold+1}/{nfolds}')
         model_instance = model(**kwargs).to(device)
 
         if nfolds > 1:
-            state_dict_pt = torch.load(f"{model_id}_{dataset_id}_{technique_id}_{fold+1}.pt", weights_only=True, map_location=device)
+            try:
+                state_dict_pt = torch.load(f"{model_name}_{model_id}_{dataset_name}_{technique_name}_{fold+1}.pt", weights_only=True, map_location=device)
+            except FileNotFoundError:
+                state_dict_pt = torch.load(f"{model_name}_{dataset_name}_{technique_name}_{fold+1}.pt", weights_only=True, map_location=device)
         else:
-            state_dict_pt = torch.load(f"{model_id}_{dataset_id}_{technique_id}.pt", weights_only=True, map_location=device)
+            try:
+                state_dict_pt = torch.load(f"{model_name}_{model_id}_{dataset_name}_{technique_name}.pt", weights_only=True, map_location=device)
+            except FileNotFoundError:
+                state_dict_pt = torch.load(f"{model_name}_{dataset_name}_{technique_name}.pt", weights_only=True, map_location=device)
         
         model_instance.load_state_dict(state_dict_pt)
 
-        # Calculate the number of parameters only once (assuming it's the same for all folds)
         if total_params is None:
             total_params = sum(p.numel() for p in model_instance.parameters())
 
@@ -35,23 +41,18 @@ def evaluate(model, model_id, dataset_id, technique_id, test_loader, nfolds=5, *
         test_loss = 0.0
         test_targets = []
         test_outputs = []
-        
-        total_inference_time = 0.0
-        num_batches = 0
 
         with torch.no_grad():
             for data, target in test_loader:
                 data, target = data.to(device), target.to(device)
-                start_time = time.time()
                 outputs = model_instance(data)
-                total_inference_time += (time.time() - start_time) * 1000  # Convert to milliseconds
                 loss = criterion(outputs, target)
                 test_loss += loss.item()
                 test_targets.extend(target.cpu().numpy())
                 test_outputs.extend(torch.softmax(outputs, dim=1).cpu().numpy())  # Get probabilities for all classes
-                num_batches += 1
 
         test_loss /= len(test_loader) if len(test_loader) > 0 else 1  # Avoid division by zero
+        MACs = profile_macs(model_instance, torch.rand_like(data))
 
         # Convert test_targets to one-hot encoding if necessary
         test_targets = np.array(test_targets)
@@ -69,20 +70,9 @@ def evaluate(model, model_id, dataset_id, technique_id, test_loader, nfolds=5, *
             'Accuracy': accuracy_score(test_targets, np.argmax(test_outputs, axis=1))
         }
 
-        avg_inference_time = total_inference_time / (num_batches * test_loader.batch_size) if num_batches > 0 else 0
-        metrics['Latency'] = avg_inference_time
-
         # Collect metrics for this fold
         for key in all_metrics:
             all_metrics[key].append(metrics[key])
-
-    # Calculate average and standard deviation for each metric
-    aggregated_metrics = {
-        f'{metric} (avg)': np.mean(all_metrics[metric]) for metric in all_metrics
-    }
-    std_metrics = {
-        f'{metric} (std)': np.std(all_metrics[metric]) for metric in ['AUC', 'Accuracy']
-    }
 
     # Combine avg and std metrics with Accuracy first and format in scientific notation
     aggregated_metrics = {
@@ -90,19 +80,23 @@ def evaluate(model, model_id, dataset_id, technique_id, test_loader, nfolds=5, *
         'Accuracy(std)': f"{np.std(all_metrics['Accuracy']):.3f}",
         'AUC(avg)': f"{np.mean(all_metrics['AUC']):.3f}",
         'AUC(std)': f"{np.std(all_metrics['AUC']):.3f}",
-        'Latency(ms)': f"{np.mean(all_metrics['Latency']):.3f}"
     }
 
     # Add additional information
     performance_data = {
-        'Dataset': dataset_id,
-        'Technique': technique_id,
-        'Parameters': total_params
+        'Model': model_id,
+        'Dataset': dataset_name,
+        'Technique': technique_name,
+        'Parameters': total_params,
+        'MACs': MACs
     }
     performance_data.update(aggregated_metrics)
 
-    # Define the CSV file path
-    csv_file_path = f'/home/ida01/ew2218/delta/Evaluation/{model_id}_performance.csv'
+    # Define the CSV file path and create the directory if it doesn't exist
+    csv_dir = '/home/ida01/ew2218/delta/Evaluation/'
+    csv_file_path = os.path.join(csv_dir, f'{model_name}_performance.csv')
+
+    os.makedirs(csv_dir, exist_ok=True)  # Ensure the directory exists
 
     if not os.path.isfile(csv_file_path):
         df = pd.DataFrame(columns=performance_data.keys())

@@ -6,7 +6,7 @@ from typing import Callable, List, NamedTuple, Optional
 import torch
 import torch.nn as nn
 
-from Models.Utils.misc import Conv2dNormActivation, MLP
+from Models.Utils.ops import Conv2dNormActivation, MLP
 
 
 class ConvStemConfig(NamedTuple):

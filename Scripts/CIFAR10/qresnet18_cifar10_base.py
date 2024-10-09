@@ -9,7 +9,7 @@ batch_size = 128
 dataset_id = 'CIFAR10'
 num_classes = 10
 model_id = 'ResNet18'
-technique_id = 'Quantizable_fbgemm'
+technique_id = 'Quantizable'
 
-#train_with_kfold(model, model_id, dataset_id, technique_id, CIFAR10_train_valid_loaders(resize=resize, batch_size=batch_size), nfolds, num_classes=num_classes, quantize=False, backend="fbgemm")
+train_with_kfold(model, model_id, dataset_id, technique_id, CIFAR10_train_valid_loaders(resize=resize, batch_size=batch_size), nfolds, num_classes=num_classes, quantize=False, backend="fbgemm")
 evaluate(model, model_id, dataset_id, technique_id, CIFAR10_test_loader(resize, batch_size), nfolds, num_classes=num_classes, quantize=False, backend="fbgemm")

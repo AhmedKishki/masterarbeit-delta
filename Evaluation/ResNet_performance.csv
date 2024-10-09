@@ -1,0 +1,4 @@
+Model-ID,Dataset,Technique,Parameters,Accuracy(avg),Accuracy(std),AUC(avg),AUC(std)
+ResNet18,CIFAR10,Base,11181642,0.870,0.017,0.990,0.002
+ResNet18,CIFAR10,Quantizable,11181642,0.877,0.010,0.991,0.001
+ResNet50,CIFAR10,Base,23528522,0.837,0.011,0.986,0.001

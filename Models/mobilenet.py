@@ -4,24 +4,7 @@ from typing import Any, Callable, List, Optional, Sequence
 import torch
 from torch import nn, Tensor
 
-from Models.Utils.misc import Conv2dNormActivation, SqueezeExcitation as SElayer
-
-
-def make_divisible(v: float, divisor: int, min_value: Optional[int] = None) -> int:
-    """
-    This function is taken from the original tf repo.
-    It ensures that all layers have a channel number that is divisible by 8
-    It can be seen here:
-    https://github.com/tensorflow/models/blob/master/research/slim/nets/mobilenet/mobilenet.py
-    """
-    if min_value is None:
-        min_value = divisor
-    new_v = max(min_value, int(v + divisor / 2) // divisor * divisor)
-    # Make sure that round down does not go down by more than 10%.
-    if new_v < 0.9 * v:
-        new_v += divisor
-    return new_v
-
+from Models.Utils.ops import make_divisible, Conv2dNormActivation, SqueezeExcitation as SElayer
 
 class InvertedResidualConfig:
     # Stores information listed at Tables 1 and 2 of the MobileNetV3 paper
@@ -46,7 +29,8 @@ class InvertedResidualConfig:
         self.stride = stride
         self.dilation = dilation
 
-    def adjust_channels(self, channels: int, width_mult: float):
+    @staticmethod
+    def adjust_channels(channels: int, width_mult: float):
         return make_divisible(channels * width_mult, 8)
 
 

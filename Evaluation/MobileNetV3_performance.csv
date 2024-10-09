@@ -1,0 +1,3 @@
+Model,Dataset,Technique,Parameters,Accuracy(avg),Accuracy(std),AUC(avg),AUC(std)
+Small,CIFAR10,Base,1528106,0.824,0.009,0.983,0.001
+Large,CIFAR10,Base,4214842,0.859,0.014,0.988,0.002
