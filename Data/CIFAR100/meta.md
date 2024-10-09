@@ -1,4 +1,5 @@
 This document provides a summary of the organization of the CIFAR-100 dataset for training and testing purposes.
+downloaded link: https://www.cs.toronto.edu/~kriz/cifar-100-python.tar.gz
 
 ## Dataset Overview
 The CIFAR-100 dataset consists of 100 classes, each containing 600 images. The dataset is split into a training set of 50,000 images and a test set of 10,000 images. Each image is a 32x32 color image.
