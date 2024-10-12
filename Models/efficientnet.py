@@ -6,8 +6,8 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
 
 import torch
 from torch import nn, Tensor
-from Utils.ops import StochasticDepth, Conv2dNormActivation, SqueezeExcitation, make_divisible
-from Utils.misc import log_api_usage_once
+from .Utils.ops import StochasticDepth, Conv2dNormActivation, SqueezeExcitation, make_divisible
+from .Utils.misc import log_api_usage_once
 
 
 @dataclass
@@ -392,3 +392,12 @@ def EfficientNetV2_L(num_classes):
     inverted_residual_setting, last_channel = _efficientnet_conf("efficientnet_v2_l")
     dropout = 0.4
     return _efficientnet(inverted_residual_setting, dropout, last_channel, num_classes)
+
+def _test():
+    x = torch.rand(3, 3, 224, 224)
+    model = EfficientNetV2_S(num_classes=10)
+    y = model(x)
+    print(y.size())
+    
+if __name__ == "__main__":
+    _test()

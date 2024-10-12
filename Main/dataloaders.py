@@ -2,7 +2,7 @@ from typing import Iterator, Tuple
 from torch.utils.data import Dataset, DataLoader, Subset
 from sklearn.model_selection import StratifiedKFold
 
-def StratifiedKFoldDataloaders(
+def StratifiedKFoldDataloader(
     train_dataset: Dataset,
     nfolds: int = 5,
     batch_size: int = 32,
@@ -36,13 +36,16 @@ def StratifiedKFoldDataloaders(
         valid_loader = DataLoader(valid_subset, batch_size=batch_size, shuffle=False, num_workers=num_workers)
         yield train_loader, valid_loader
 
-def CIFAR10_train_valid_loaders(resize, nfold=5, batch_size=32, seed=42):
-    from Main.cifar10 import CIFAR10
-    return StratifiedKFoldDataloaders(CIFAR10(kind='train', resize=resize), nfold, batch_size, seed)
+def CIFAR10_kfoldloader(resize, nfold=5, batch_size=32, seed=42):
+    from Main.datasets import CIFAR10
+    return StratifiedKFoldDataloader(CIFAR10(kind='train', resize=resize), nfold, batch_size, seed)
 
-def CIFAR10_test_loader(resize, batch_size=32):
-    from Main.cifar10 import CIFAR10
+def CIFAR10_testloader(resize, batch_size=32):
+    from Main.datasets import CIFAR10
     return DataLoader(CIFAR10(kind='test', resize=resize), batch_size=batch_size, shuffle=False)
+
+def CIFAR100_kfoldloader(resize, nfold=5, batch_size=32, seed=42):
+    from Main.datasets import CIFAR100
 
 if __name__ == '__main__':
     pass

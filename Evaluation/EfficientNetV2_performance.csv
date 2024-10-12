@@ -1,0 +1,2 @@
+Model,Dataset,Technique,Parameters,MACs,Accuracy(avg),Accuracy(std),AUC(avg),AUC(std)
+S,CIFAR10,Base,20190298,45826086912,0.898,0.007,0.994,0.001

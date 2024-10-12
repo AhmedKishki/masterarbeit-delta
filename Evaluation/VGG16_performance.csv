@@ -1,2 +1,2 @@
-Dataset,Technique,Parameters,Accuracy(avg),Accuracy(std),AUC(avg),AUC(std),Latency(ms)
-CIFAR10,base,134309962,0.885,0.006,0.992,0.000,16.349
+Model-ID,Dataset,Technique,Parameters,Accuracy(avg),Accuracy(std),AUC(avg),AUC(std)
+VGG16b,CIFAR10,base,134309962,0.885,0.006,0.992,0.000

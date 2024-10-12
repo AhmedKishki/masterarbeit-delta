@@ -1,13 +1,11 @@
 import warnings
-import collections
-from itertools import repeat
 from typing import Any, Callable, List, Optional, Sequence, Tuple, Union
 
 import torch
 import torch.fx
 from torch import nn, Tensor
 
-from Models.Utils.misc import log_api_usage_once, make_ntuple
+from .misc import log_api_usage_once, make_ntuple
 
 
 interpolate = torch.nn.functional.interpolate
